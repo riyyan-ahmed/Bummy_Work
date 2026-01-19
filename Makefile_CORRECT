@@ -1,0 +1,32 @@
+# Makefile for OpenCL Sobel Filter Assignment - ALMA Compatible
+# Compilation flags match assignment requirements
+
+CXX = g++
+CXXFLAGS = -O3 -std=c++11
+INCLUDES = -I/usr/local/cuda/include -I./cl_files/include
+LIBS = -L/usr/local/cuda/lib64/ -lOpenCL
+
+# Targets
+all: host_1 host_2 host_3
+
+host_1: host_1_CORRECT.cpp kernel_1.cl
+	$(CXX) $(CXXFLAGS) $(INCLUDES) host_1_CORRECT.cpp -o host_1 $(LIBS)
+
+host_2: host_2_CORRECT.cpp kernel_2.cl
+	$(CXX) $(CXXFLAGS) $(INCLUDES) host_2_CORRECT.cpp -o host_2 $(LIBS)
+
+host_3: host_3_CORRECT.cpp kernel_3.cl
+	$(CXX) $(CXXFLAGS) $(INCLUDES) host_3_CORRECT.cpp -o host_3 $(LIBS)
+
+clean:
+	rm -f host_1 host_2 host_3 report1.dat
+
+test: all
+	@echo "Running host_1 (Baseline)..."
+	srun --nodes=1 ./host_1
+	@echo "\nRunning host_2 (Optimized)..."
+	srun --nodes=1 ./host_2
+	@echo "\nRunning host_3 (Tiled)..."
+	srun --nodes=1 ./host_3
+
+.PHONY: all clean test
